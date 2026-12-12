@@ -1,0 +1,77 @@
+/* =========================================================
+   BLUE THEME: blue backgrounds, yellow text/accents
+   Activated with <html data-theme="blue">
+   ========================================================= */
+ body {
+  background: linear-gradient(180deg, #0f3680 0%, #14449b 40%, #1a56bd 100%);
+  color: var(--yellow);
+}
+
+ :focus-visible { outline-color: var(--yellow); }
+
+/* hero */
+.hero::before {
+  background: radial-gradient(circle, rgba(252,217,53,.28) 0%, rgba(252,217,53,.14) 55%, rgba(252,217,53,0) 72%);
+}
+.brand { color: var(--yellow); }
+ .site-nav a,
+ .tagline { color: var(--yellow-pale); }
+
+ .btn-book {
+  background: var(--yellow);
+  color: var(--blue);
+}
+.btn-book:hover {
+  background: var(--yellow-pale);
+  color: var(--blue);
+}
+
+/* about + burger captions */
+.about-card,
+ .caption {
+  background: #0f3680;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, .4);
+}
+.about-card h2 { color: var(--yellow); }
+.about-card p,
+.caption { color: var(--yellow-pale); }
+.chef-circle { background: var(--yellow); }
+
+/* footer */
+.site-footer { background: #0f3680; }
+.wordmark,
+.social a { color: var(--yellow); }
+.footer-cols a { color: var(--yellow-pale); }
+
+/* login modal */
+ #login_modal {
+  background: var(--blue);
+  color: var(--yellow);
+  border-color: var(--yellow);
+}
+#login_modal input[type=text],
+#login_modal input[type=email],
+ #login_modal input[type=tel],
+#login_modal input[type=password] {
+  background: #fff;
+  color: var(--blue);
+}
+
+/* buttons */
+.button3 {
+  background: var(--yellow);
+  color: var(--blue);
+}
+.button3:hover {
+  background: var(--yellow-pale);
+  color: var(--blue);
+}
+input[type=submit] {
+  background: var(--yellow);
+  color: var(--blue);
+  border-color: var(--yellow);
+}
+input[type=submit]:hover {
+  background: var(--yellow-pale);
+  color: var(--blue);
+}

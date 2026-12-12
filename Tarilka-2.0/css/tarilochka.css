@@ -1,0 +1,65 @@
+.profile-btn {
+            width: 75px;
+            height: 75px;
+            border-radius: 50%;
+            background-color: var(--avatar);
+            border: 5px solid #000;
+            display: block;
+            margin-left: 20px;
+}
+
+.text-muted p{
+    margin-left: 50px;
+}
+.site-nav{
+    position: relative;
+}
+.site-nav { position: relative; }
+
+.nav-right {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* cart: small icon, badge and price on one line */
+#cart_response { display: flex; align-items: center; gap: 8px; border: 0; }
+#cart_response img { width: 32px; height: auto; display: block; }
+#cart_response > span {
+  display: flex !important;
+  align-items: center;
+  gap: 6px;
+  margin-left: 0 !important;
+  font-size: .8rem;
+  white-space: nowrap;
+}
+#cart_response br { display: none; }
+
+/* login button: smaller than the big hero button */
+.nav-right .btn-book { padding: .45rem 1.1rem; font-size: .75rem; }
+
+/* phones: put the group under the links instead of overlapping them */
+@media (max-width: 767px) {
+  .site-nav { flex-wrap: wrap; }
+  .nav-right {
+    position: static;
+    transform: none;
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+body{
+    overflow-x: hidden;
+}
+
+.t-panel { 
+  background: #fcde5a; 
+  border:2px solid var(--t-ink); 
+  border-radius:18px; padding:1.5rem; 
+  margin-bottom: 1em;
+}
