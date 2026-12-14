@@ -65,41 +65,41 @@ let closeBasketModal = () => {
     document.getElementById("backdrop").style.display = "none";
 }
 
-let placeOrder = () => {
-    const formData = new FormData(document.getElementById("booking_form"));
+// let placeOrder = () => {
+//     const formData = new FormData(document.getElementById("booking_form"));
 
-    // Clear old error messages
-    document.querySelectorAll("#booking_form .error").forEach((span) => {
-        span.innerHTML = "";
-    });
+//     // Clear old error messages
+//     document.querySelectorAll("#booking_form .error").forEach((span) => {
+//         span.innerHTML = "";
+//     });
 
-    fetch("cart_codes/place_order.php", {
-        method: "POST",
-        body: formData,
-    })
-        .then((response) => response.json())
-        .then((data) => {
-            let box = document.getElementById("booking_result");
+//     fetch("cart_codes/place_order.php", {
+//         method: "POST",
+//         body: formData,
+//     })
+//         .then((response) => response.json())
+//         .then((data) => {
+//             let box = document.getElementById("booking_result");
 
-            if (data.status === "success") {
-                box.innerHTML = data.html;
-                document.getElementById("booking_form").style.display = "none";
-                document.getElementById("booking_cart_summary").style.display = "none";
-                let cart = document.getElementById("cart_response");
-                if (cart) cart.innerHTML = "";
-            } else if (data.status === "invalid") {
-                for (const field in data.errors) {
-                    let span = document.getElementById("error-" + field);
-                    if (span) span.innerHTML = data.errors[field];
-                }
-            } else {
-                box.innerHTML = data.html;
-            }
-        })
-        .catch((error) => {
-            console.error("Error:", error);
-        });
-}
+//             if (data.status === "success") {
+//                 box.innerHTML = data.html;
+//                 document.getElementById("booking_form").style.display = "none";
+//                 document.getElementById("booking_cart_summary").style.display = "none";
+//                 let cart = document.getElementById("cart_response");
+//                 if (cart) cart.innerHTML = "";
+//             } else if (data.status === "invalid") {
+//                 for (const field in data.errors) {
+//                     let span = document.getElementById("error-" + field);
+//                     if (span) span.innerHTML = data.errors[field];
+//                 }
+//             } else {
+//                 box.innerHTML = data.html;
+//             }
+//         })
+//         .catch((error) => {
+//             console.error("Error:", error);
+//         });
+// }
 
 // function printCart(session_cart){
 //     console.log(session_cart);
