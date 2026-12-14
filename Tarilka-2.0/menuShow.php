@@ -34,7 +34,7 @@ if($menu_category){
 
 foreach($selected as $name) {
     $name_safe = $conn->real_escape_string($name);
-    $allergen_clause = "$extra NOT EXISTS (
+    $allergen_clause .= "$extra NOT EXISTS (
                             SELECT 1
                             FROM menu_item_allergens m2
                             JOIN allergens a2 ON a2.id = m2.allergen_id
