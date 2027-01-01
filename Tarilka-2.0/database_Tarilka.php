@@ -44,6 +44,7 @@
           email         VARCHAR(190) NOT NULL UNIQUE,
           phone         VARCHAR(30)  NULL,
           password_hash VARCHAR(255) NOT NULL,
+          avatar VARCHAR(255) NULL,
           role          ENUM('user', 'admin') NOT NULL DEFAULT 'user',
           created_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
         ) ENGINE=InnoDB;";
