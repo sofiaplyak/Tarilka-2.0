@@ -26,6 +26,7 @@
     }
 
     if($full_name === '' || strlen($full_name) > 120) fail('Please enter your full name');
+        if(!preg_match("/^\p{L}+(?:[-' ]?\p{L}+)*$/u", $full_name)) fail('Name can only consist of letters, spaces, hyphens and apostrophes.');
     if(!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 100) fail('Please enter a valid email');
     if ($phone !== '' && !preg_match('/^[0-9+\-\s()]{6,30}$/', $phone)) fail('Please enter a valid phone number.');
     if (strlen($password) < 8) fail('Password must be at least 8 characters.');
