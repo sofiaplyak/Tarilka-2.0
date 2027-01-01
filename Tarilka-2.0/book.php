@@ -1,20 +1,27 @@
 <?php 
-    session_start();
+   session_start();
 
-    include 'db_connect.php';
-
-    $current_user = $_SESSION['full_name'] ?? null; 
-
-    $items = $_SESSION['booking_items'] ?? [];
-$total = 0;
-foreach ($items as $it) $total += $it['qty'] * $it['price'];
-
-$services = $conn->query("SELECT id, title FROM services ORDER BY sort_order");
+include 'db_connect.php';
 include 'cart_codes/cartFunctions.php';
+
+$current_user = $_SESSION['full_name'] ?? null;
 
 if (!isset($_SESSION['cart'])) {
   $_SESSION['cart'] = [];
 }
+if (!isset($_SESSION['id'])) {
+  $_SESSION['id'] = 0;
+}
+
+// Saved form values (same idea as $_SESSION['formFields'] in the sock checkout)
+$booking = $_SESSION['bookingFields'] ?? [];
+
+$services = $conn->query("SELECT id, title FROM services ORDER BY sort_order");
+
+
+$allowed = ['light', 'dark'];
+$theme = $_COOKIE['theme'] ?? 'light';
+if(!in_array($theme, $allowed, true)) $theme = 'light';
 ?>
 
 <!DOCTYPE html>
@@ -34,16 +41,18 @@ if (!isset($_SESSION['cart'])) {
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Playfair+Display:wght@900&display=swap" rel="stylesheet">
-
   <link href="css/styles.css" rel="stylesheet">
   
 </head>
-<body>
+<body class="<?= $theme === 'dark' ? 'dark' : ''?>">
    
 
   <!-- ================= HERO ================= -->
-  <header class="hero">
+  <header class="hero ">
     <img class="plate" src="images/logo.png" alt="" aria-hidden="true" onerror="this.remove()" style="top: 1%;  left: -3%; --s: 60; --r: -10deg;">
     <img class="plate" src="images/logo.png" alt="" aria-hidden="true" onerror="this.remove()" style="top: 1%;  right: -3%; --s: 60; --r: 12deg;">
     <img class="plate" src="images/logo.png" alt="" aria-hidden="true" onerror="this.remove()" style="top: 17%; left: 9%;  --s: 36; --r: 20deg;">
@@ -59,10 +68,29 @@ if (!isset($_SESSION['cart'])) {
       <nav class="site-nav" aria-label="Main">
         <a href="index.php">home</a>
         <a href="tarilkaMenu.php">menu</a>
-        
+        <a href="userAccount.php">tarilka</a>
       </nav>
       
-      
+      <button id="themeToggle" type="button" onclick="darkMode()">
+                      <?= $theme === 'dark' ? '𖤓˚࿔' : 'ִֶָ࣪☾.' ?>
+                </button>
+                  <script>
+                    function darkMode() {
+                      const isDark = document.body.classList.toggle("dark");
+                      const theme = isDark ? 'dark' : 'light';
+
+                      document.getElementById('themeToggle').textContent = isDark ? '𖤓˚࿔' : 'ִֶָ࣪☾.';
+
+                      fetch('theme/set_theme.php', {
+                        method: 'POST',
+                        headers: {'Content-Type':'application/x-www-form-urlencoded'},
+                        body: 'theme=' + encodeURIComponent(theme)
+                      });
+                      // let element = document.body;
+                      // element.classList.toggle("dark");
+                    }
+                    
+                  </script>
 
 
       <h1 class="brand">BOOKING</h1>
@@ -85,50 +113,133 @@ if (!isset($_SESSION['cart'])) {
 
       <!-- filters column -->
       <div class="col-lg-7">
-        <form id="booking_form" onsubmit="return false;" class="t-panel d-grid gap-3 position-sticky">
+        <form id="booking_form" onsubmit="return false;" class="t-panel d-grid gap-3 position-sticky" novalidate>
             <h2 class="h4 mb-3">Event Details</h2>
               <div class="row g-3">
                 <div class="col-md-6">
                   <label class="form-label" for="full_name">Full Name</label>
-                  <input class="form-control" id="full_name" name="full_name" required>
+                  <input class="form-control" id="full_name" name="full_name" onchange="updateBookingSessionValue('full_name')"
+                                                                              value="<?php echo htmlspecialchars($booking['full_name'] ?? ($current_user ?? '')); ?>" required>
+                  <span id="booking-full_name-error" class="error field-error"></span>
                 </div>
+
                 <div class="col-md-6">
                   <label class="form-label" for="email">Email</label>
-                  <input class="form-control" id="email" name="email" required>
+                  <input class="form-control" id="email" name="email" type="text" 
+                        onchange="updateBookingSessionValue('email')"
+                        value="<?php echo htmlspecialchars($booking['email'] ?? ''); ?>" required>
+                  <span id="booking-email-error" class="error field-error"></span>
                 </div>
+
                 <div class="col-md-6">
                   <label class="form-label" for="phone">Phone</label>
-                  <input class="form-control" id="phone" name="phone" type="tel" required>
+                  <input class="form-control" id="phone" name="phone" type="tel"
+                        onchange="updateBookingSessionValue('phone')"
+                        value="<?php echo htmlspecialchars($booking['phone'] ?? ''); ?>" required>
+                  <span id="booking-phone-error" class="error field-error"></span>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-3">
                   <label class="form-label" for="event_date">Date</label>
-                  <input class="form-control" id="event_date" name="event_date" type="date" required>
+                  <input class="form-control" id="event_date" name="event_date" type="date"
+                          min="<?php echo date('Y-m-d'); ?>"
+                          onchange="updateBookingSessionValue('event_date')"
+                          value="<?php echo htmlspecialchars($booking['event_date'] ?? ''); ?>" required>
+                  <span id="booking-event_date-error" class="error field-error"></span>
                 </div>
-                <div class="col-md-4">
+
+                <div class="col-md-3">
                   <label class="form-label" for="guests">No. of Guests</label>
-                  <input class="form-control" id="guests" name="guests" type="number" min="4" required>
+                  <input class="form-control" id="guests" name="guests" type="number" min="4" 
+                          onchange="updateBookingSessionValue('guests')"
+                          value="<?php echo htmlspecialchars($booking['guests'] ?? ''); ?>" required>
+                  <span id="booking-guests-error" class="error field-error"></span>
                 </div>
+
                 <div class="col-md-12">
                   <label class="form-label" for="venue">Event Address</label>
-                  <input class="form-control" id="venue" name="venue" required>
+                  <input class="form-control" id="venue" name="venue" 
+                          onchange="updateBookingSessionValue('venue')"
+                          value="<?php echo htmlspecialchars($booking['venue'] ?? ''); ?>" required>
+                  <span id="booking-venue-error" class="error field-error"></span>
                 </div>
+
                 <div class="col-12">
                   <label class="form-label" for="service_id">Service</label>
-                  <select class="form-select" id="service_id" name="service_id" required>
+                  <select class="form-select" id="service_id" name="service_id"
+                          onchange="updateBookingSessionValue('service_id')" required>
                     <option value="">Choose the Service</option>
                     <?php while ($s = $services->fetch_assoc()) : ?>
                       <option value="<?= (int)$s['id'] ?>"><?= htmlspecialchars($s['title']) ?></option>
                     <?php endwhile; ?>
                   </select>
+                  <span id="booking-service_id-error" class="error field-error"></span>
                 </div>
+
                 <div class="col-12">
                   <label class="form-label" for="notes">Notes (allergies, setup, anything special)</label>
-                  <textarea class="form-control" id="notes" name="notes" rows="3">Type smth in here...</textarea>
+                  <textarea class="form-control" id="notes" name="notes" rows="3" 
+                            placeholder="Type anything we should be aware..."
+                            onchange="updateBookingSessionValue('notes')"><?php echo htmlspecialchars($booking['notes'] ?? ''); ?></textarea>
+                  <span id="booking-notes-error" class="error field-error"></span>
                 </div>
               </div>
-              <div id="bookingMessage" class="alert mt-3" role="alert"></div>
-              <button type="submit" class="btn" mt-3>Book</button>
-        </form>
+
+            
+             
+
+              <fieldset id="payment" class="mt-3">
+                    <legend class="h4">Payment</legend>
+                    <div class="row g-3">
+                      <div class="col-md-6">
+                        <label class="form-label" for="cname">Name</label>
+                        <input class="form-control" type="text" id="cname" name="cname" autocomplete="cc-name" value="<?php echo htmlspecialchars($payment['cname'] ?? '') ?>">
+                        <span id="booking-cname-error" class="error field-error" ></span>
+                      </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label" for="ccnum">Card Number</label>
+                        <input class="form-control" type="text" id="ccnum" name="ccnum" inputmode="numeric" autocomplete="cc-number" placeholder="1111-2222-3333-4444" value="<?php echo htmlspecialchars($payment['ccnum'] ?? '') ?>">
+                        <span id="booking-ccnum-error" class="error field-error" ></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label" for="expmonth">Exp Month</label>
+                        <select class="form-select" name="expmonth" id="expmonth">
+                          <option value="">MM</option>
+                          <?php for ($m = 1; $m <= 12; $m++): ?>
+                            <option value="<?= $m ?>"><?= sprintf('%02d', $m) ?></option>
+                          <?php endfor; ?>
+                        </select>
+                        <span id="booking-expmonth-error" class="error field-error" ></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label" for="expyear">Exp Year</label>
+                        <select class="form-select" id="expyear" name="expyear">
+                          <option value="">YYYY</option>
+                          <?php for ($y = (int) date('Y'); $y <= (int) date('Y') + 10; $y++): ?>
+                            <option value="<?= $y ?>"><?= $y ?></option>
+                          <?php endfor; ?>
+                        </select>
+                        <span id="booking-expyear-error" class="error field-error"></span>
+                    </div>
+
+
+                    <div class="col-md-4">
+                        <label class="form-label" for="cvv">CVV</label>
+                        <input class="form-control" type="text" id="cvv" name="cvv" inputmode="numeric" autocomplete="cc-csc" maxlength="4" value="<?php echo htmlspecialchars($payment['cvv'] ?? '') ?>">
+                        <span id="booking-cvv-error" class="error filed-error"></span>
+                    </div>
+                  </div>
+                </fieldset>
+
+                <div id="bookingMessage" class="alert alert-danger mt-3" role="alert" style="display: none;"></div>
+
+                <div class="d-flex gap-2 mt-3">
+                  <button type="button" class="btn" id="booking_btn" onclick="sendBookingForm()">Book</button>
+                  <button type="button" class="btn" id="booking_btn" onclick="clearBookingForm()">Clear Form</button>
+                </div>
+          </form>
        </div>
 
        <div class="col-lg-5">
@@ -185,7 +296,7 @@ if (!isset($_SESSION['cart'])) {
               echo '<p><a href="tarilkaMenu.php">Change my menu choices</a></p>';
 
             } else {
-              echo '<p>You have not chosen any dishes yet. <a href="menu.php">Browse the menu</a> or continue to book without a menu.</p>';
+              echo '<p>You have not chosen any dishes yet. <a href="tarilkaMenu.php">Browse the menu</a> or continue to book without a menu.</p>';
             }
             ?>
             </div>
@@ -195,23 +306,111 @@ if (!isset($_SESSION['cart'])) {
        </div>
 
     </div>
-
+   
    
 
   </main>
 
   <!-- ================= FOOTER ================= -->
-  <footer class="site-footer">
+ <footer class="site-footer">
     <div class="footer-top">
       <div class="footer-cols">
         <ul>
-          <li><a href="#">Customer Service</a></li>
-          <li><a href="#">Our Farm</a></li>
+          <li><a href="#" data-modal="customer-service">Customer Service</a></li>
+          <li><a href="#" data-modal="our-farm">Our Farm</a></li>
         </ul>
         <ul>
-          <li><a href="#about">About Us</a></li>
-          <li><a href="#">Contact Us</a></li>
+          <li><a href="index.php" >About Us</a></li>
+          <li><a href="#" data-modal="contact-us">Contact Us</a></li>
         </ul>
+      </div>
+
+      <div id="customer-service" class="modal footer_modal">
+        <div class="modal-content">
+          <span class="close">&times;</span>
+            <h3>Customer Service</h3>
+              <p>Tarilka is catering company that will plan your on-site banquet or anyhting else quickly
+                and with the best quality. We take care of all the worries - from purchasing products and selecting music to cleaning
+                the room after the event.
+              </p>
+
+              <h4>Reservations</h4>
+              <p>You can book a table on our <a href="book.php">reservation page</a>.
+                To change or cancel a booking, please contact us at least
+                <strong>24 hours</strong> in advance.
+              </p>
+              <h5> What do we offer: </h5>
+                <ul>
+                  <li>Vast assortment of dishes</li>
+                  <li>Professional serving</li>
+                  <li>Unique ideas and decision for the decoration of tables and dishes</li>
+                  <li>Large selection of locations</li>
+                  <li>All the necessary accessories for the celebration</li>
+                  <li>Individual integrated approach to each celebration - from children's birthday to wedding party</li>
+                  <li> Full on-site buffet style</li>
+                </ul>
+
+              <h4>Allergies &amp; dietary needs</h4>
+              <p>Every dish on our <a href="tarilkaMenu.php">menu</a> can be filtered by dietary
+                preference. If you have a serious allergy, please let us know when you book
+                and our chefs will take care of you.</p>
+
+              <h4>Your account</h4>
+              <p>Log in to see your bookings and status of upcoming ones in your
+                <a href="userAccount.php">Tarilka account</a>.</p>
+
+              <h4>Opening hours</h4> 
+              <ul class="modal-list">
+                <li><span>Mon – Thu</span><span>12:00 – 22:00</span></li>
+                <li><span>Fri – Sat</span><span>12:00 – 23:00</span></li>
+                <li><span>Sunday</span><span>12:00 – 21:00</span></li>
+              </ul>
+
+              <p class="modal-note">Still need help? Call <strong>+353 87 456 18 29</strong> or email
+                <a href="mailto:tarilka.help@gmail.com">tarilka.help@gmail.com</a>.</p>
+        </div>
+      </div>
+
+
+      <div id="our-farm" class="modal footer_modal">
+        <div class="modal-content">
+          <span class="close">&times;</span>
+              <h3>Our Farm</h3>
+          <p>Great food starts long before it reaches the plate. Most of what we cook
+            comes from our own small farm in <strong>County Clare</strong>, 
+            just an hour from our office.</p>
+
+          <h4>What we grow</h4>
+          <ul class="modal-bullets">
+            <li>Seasonal vegetables and salad leaves</li>
+            <li>Fresh herbs, picked the morning they're served</li>
+            <li>Free-range eggs from our own hens</li>
+            <li>Berries and apples for our desserts and preserves</li>
+          </ul>
+
+          <h4>Nutrient-rich</h4>
+          <p>We prioritise meals thta fuel your body with energy and support your overall health, without
+            compromising on taste.
+          </p>
+
+          <h4>Local partners</h4>
+          <p>Anything we can't grow ourselves, such as meat, fish and dairy, comes from
+            Irish producers we know by name.</p>
+
+          <p class="modal-note"> From local field to your <em>tarilka</em>.</p> <!-- edit -->
+        </div>
+      </div>
+
+
+
+
+
+       <div id="contact-us" class="modal  footer_modal">
+        <div class="modal-content">
+          <span class="close">&times;</span>
+          <p><strong>Phone:</strong>+353 87 456 18 29</p>
+          <p><strong>Email:</strong><a href="mailto:tarilka.help@gmail.com">tarilka.help@gmail.com</a></p>
+        </div>
       </div>
 
       <div class="social">
@@ -231,8 +430,13 @@ if (!isset($_SESSION['cart'])) {
   <div id="backdrop" onclick="closeModal()"></div>
   <div id="login_modal"></div>
   
-  <script src="bookings_utils/js/book.js"></script>
+  <div id="booking_success_modal" role="dialog" aria-modal="true" aria-labelledby="booking_success_title"></div>
+      
+
+
+  
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="js/functions.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="bookings_utils/js/book.js"></script>
 </body>
 </html>
