@@ -24,7 +24,7 @@
         exit;
     }
 
-    $stmt = $conn->prepare("SELECT id, full_name, password_hash FROM users WHERE full_name = ? OR email = ? LIMIT 1");
+    $stmt = $conn->prepare("SELECT id, full_name, password_hash, avatar FROM users WHERE full_name = ? OR email = ? LIMIT 1");
     $stmt->bind_param("ss", $login, $login);
     $stmt->execute();
     $row = $stmt->get_result()->fetch_assoc();
@@ -35,6 +35,7 @@
         session_regenerate_id(true);
         $_SESSION['id'] = $row['id'];
         $_SESSION['full_name'] = $row['full_name'];
+        $_SESSION['avatar'] = $row['avatar'] ?? '';
         echo json_encode([
             'success' => true,
             'message' => 'Logged In Successfully! '
