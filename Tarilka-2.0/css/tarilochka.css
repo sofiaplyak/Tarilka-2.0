@@ -25,7 +25,17 @@
   align-items: center;
   gap: 16px;
 }
+.hero.hero-small{
+  min-height: 260px;
+  padding-bottom: 3rem;
+}
+.hero-small + main .profile-layout{
+  padding-top: 3rem;
+}
 
+.brand #tarilka_head{
+  font-size: clamp(1.2rem, 6vw, 2rem);
+}
 /* cart: small icon, badge and price on one line */
 #cart_response { display: flex; align-items: center; gap: 8px; border: 0; }
 #cart_response img { width: 32px; height: auto; display: block; }
@@ -41,7 +51,14 @@
 
 /* login button: smaller than the big hero button */
 .nav-right .btn-book { padding: .45rem 1.1rem; font-size: .75rem; }
-
+/* the logged-in name is a link inside .site-nav: keep the button colours */
+.site-nav a.btn-book,
+.site-nav a.btn-book:hover {
+  color: var(--yellow);
+  text-decoration: none;
+  display: inline-block;
+}
+.site-nav a.btn-book:hover { color: #fff; }
 /* phones: put the group under the links instead of overlapping them */
 @media (max-width: 767px) {
   .site-nav { flex-wrap: wrap; }
@@ -62,4 +79,163 @@ body{
   border:2px solid var(--t-ink); 
   border-radius:18px; padding:1.5rem; 
   margin-bottom: 1em;
+}
+
+/* ---------- Profile page: two columns ---------- */
+.profile-layout {
+    display: grid;
+    grid-template-columns: 320px 1fr;   /* narrow info column, wide saved column */
+    gap: 2rem;
+    align-items: start;
+    padding-top: 1rem;
+    padding-bottom: 2rem;
+}
+
+/* Column 1 */
+.profile-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.5rem;
+    text-align: center;
+    border-radius: 12px;
+    background: rgba(128, 128, 128, 0.12);   /* works in light and dark themes */
+    border: 1px solid rgba(128, 128, 128, 0.3);
+    position: sticky;
+    top: 1rem;
+}
+
+.profile-avatar {
+    width: 140px;
+    height: 140px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 3px solid rgba(128, 128, 128, 0.4);
+    cursor: pointer;
+}
+
+.profile-name {
+    margin: 0;
+    font-size: 1.5rem;
+    word-break: break-word;
+}
+
+.profile-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.profile-theme-img {
+    width: 120px;
+    cursor: pointer;
+}
+
+/* Column 2 */
+.saved-panel {
+    padding: 1.5rem;
+    border-radius: 12px;
+    background: rgba(128, 128, 128, 0.12);
+    border: 1px solid rgba(128, 128, 128, 0.3);
+    min-height: 300px;
+}
+
+.saved-panel h2 {
+    margin-top: 0;
+    margin-bottom: 1rem;
+}
+
+.saved-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 1rem;
+}
+
+.saved-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.75rem;
+    text-align: center;
+    border-radius: 10px;
+    background: rgba(128, 128, 128, 0.15);
+}
+
+.saved-card img {
+    width: 90px;
+    height: 90px;
+    object-fit: contain;
+}
+
+.saved-card p {
+    margin: 0.5rem 0 0;
+    font-size: 0.9rem;
+}
+.card-title{
+  font-family: 'GismoFont', system-ui, sans-serif;
+}
+/* Mobile: stack the columns */
+@media (max-width: 768px) {
+    .profile-layout {
+        grid-template-columns: 1fr;
+    }
+    .profile-card {
+        position: static;
+    }
+}
+
+
+#image_modal{
+  display: none;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(600px, 92vw);
+  max-height: 85vh;
+  overflow: auto;
+  padding: 20px 24px 28px;
+  z-index: 1001;
+  text-align: center;
+  background: #fcd935;
+  color: #14449b;
+  border: 10px solid #0f3680;
+  border-radius: 20px;
+  box-shadow: 0 10px 40px rgba(0,0,0,.35);
+}
+
+#image_modal .close{
+  position: absolute;
+  top: 8px;
+  right: 16px;
+  font-size: 2rem;
+  cursor: pointer;
+}
+
+#image_moodal .image_grid{
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+  gap: 12px;
+  margin-top: 1rem;
+}
+
+#image_modal .image_grid img {
+  width: 30%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 3px solid transparent;
+}
+
+#image_modal .image-grid img:hover{
+  border-color: #0f3680;
+}
+
+body.dark #image_modal{
+  background: #142a5c;
+  color: #fcd935;
+  border-color: #fcd935;
 }
