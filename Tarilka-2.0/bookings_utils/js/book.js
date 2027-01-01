@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------
 // Booking form logic (mirrors the sock-shop checkout.js flow):
 //   field change  -> setBookingSessionValue.php  (keeps $_SESSION in sync)
-//   Book button   -> setBookingForm.php (validate) -> place_booking.php (save)
+//   Book button   -> setBookingForm.php (validate) -> place_order.php (save)
 // ---------------------------------------------------------------
 
 const BOOKING_FIELDS = [
